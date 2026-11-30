@@ -1,0 +1,14 @@
+# Archivos compilados
+out/
+bin/
+*.class
+
+# IntelliJ IDEA: solo se comparte la configuración del módulo
+.idea/*
+!.idea/modules.xml
+*.iml
+!sistema-gestion-pedidos.iml
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

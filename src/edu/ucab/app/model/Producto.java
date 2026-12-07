@@ -1,5 +1,7 @@
 package edu.ucab.app.model;
 
+import edu.ucab.app.exception.DatoInvalidoException;
+
 import java.util.Locale;
 
 /**
@@ -10,13 +12,13 @@ public class Producto extends Entidad {
     private final String descripcion;
     private final double precio;
 
-    public Producto(String id, String descripcion, double precio) {
+    public Producto(String id, String descripcion, double precio) throws DatoInvalidoException {
         super(id);
         if (descripcion == null || descripcion.isBlank()) {
-            throw new IllegalArgumentException("La descripción del producto no puede estar vacía");
+            throw new DatoInvalidoException("La descripción del producto no puede estar vacía");
         }
         if (precio <= 0) {
-            throw new IllegalArgumentException("El precio debe ser mayor que cero");
+            throw new DatoInvalidoException("El precio debe ser mayor que cero");
         }
         this.descripcion = descripcion.trim();
         this.precio = precio;

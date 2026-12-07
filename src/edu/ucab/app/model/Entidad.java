@@ -1,5 +1,7 @@
 package edu.ucab.app.model;
 
+import edu.ucab.app.exception.DatoInvalidoException;
+
 /**
  * Base de todo lo que el sistema identifica con un código único:
  * clientes, productos y pedidos.
@@ -9,9 +11,9 @@ public abstract class Entidad {
 
     private final String id;
 
-    protected Entidad(String id) {
+    protected Entidad(String id) throws DatoInvalidoException {
         if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("El identificador no puede estar vacío");
+            throw new DatoInvalidoException("El identificador no puede estar vacío");
         }
         this.id = id.trim();
     }

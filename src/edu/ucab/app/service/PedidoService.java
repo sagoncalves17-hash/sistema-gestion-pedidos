@@ -7,6 +7,7 @@ import edu.ucab.app.exception.SistemaPedidosException;
 import edu.ucab.app.model.Cliente;
 import edu.ucab.app.model.Pedido;
 import edu.ucab.app.model.Producto;
+import edu.ucab.app.model.TipoEntrega;
 import edu.ucab.app.repository.RepositorioEnMemoria;
 
 /**
@@ -45,6 +46,12 @@ public class PedidoService {
     public void eliminarProducto(String pedidoId, String productoId) throws SistemaPedidosException {
         Pedido pedido = buscarPedido(pedidoId);
         pedido.eliminarProducto(productoId);
+    }
+
+    public void seleccionarTipoEntrega(String pedidoId, TipoEntrega tipo)
+            throws SistemaPedidosException {
+        Pedido pedido = buscarPedido(pedidoId);
+        pedido.seleccionarTipoEntrega(tipo);
     }
 
     public Pedido buscarPedido(String id) throws PedidoNoEncontradoException {

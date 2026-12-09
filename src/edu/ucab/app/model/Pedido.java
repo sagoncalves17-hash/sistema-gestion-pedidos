@@ -23,6 +23,7 @@ public class Pedido extends Entidad {
     // La clave es el código del producto: así un producto no puede repetirse en el pedido
     private final Map<String, ItemPedido> items;
     private EstadoPedido estado;
+    private TipoEntrega tipoEntrega; // null mientras no se elija
 
     public Pedido(String id, Cliente cliente) throws DatoInvalidoException {
         super(id);
@@ -54,12 +55,43 @@ public class Pedido extends Entidad {
         items.remove(productoId);
     }
 
+    public void seleccionarTipoEntrega(TipoEntrega tipo)
+            throws OperacionNoPermitidaException, DatoInvalidoException {
+        verificarModificable();
+        if (tipo == null) {
+            throw new DatoInvalidoException("Debe indicar una modalidad de entrega");
+        }
+        this.tipoEntrega = tipo;
+    }
+
     public double calcularSubtotal() {
         double subtotal = 0;
         for (ItemPedido item : items.values()) {
             subtotal += item.calcularSubtotal();
         }
         return subtotal;
+    }
+
+    // Cada modalidad tiene su propia fórmula de costo
+    public double calcularCostoEntrega() {
+        if (tipoEntrega == null) {
+            return 0;
+        }
+        switch (tipoEntrega) {
+            case RETIRO_EN_ESTABLECIMIENTO:
+                return 0;
+            case ESTANDAR:
+                return 5;
+            case EXPRESS:
+                return 10 + calcularSubtotal() * 0.05;
+            default:
+                return 0;
+        }
+    }
+
+    // El total no se guarda: se calcula cada vez para que siempre esté actualizado
+    public double calcularTotal() {
+        return calcularSubtotal() + calcularCostoEntrega();
     }
 
     public boolean estaVacio() {
@@ -79,6 +111,10 @@ public class Pedido extends Entidad {
         return estado;
     }
 
+    public TipoEntrega getTipoEntrega() {
+        return tipoEntrega;
+    }
+
     private void verificarModificable() throws OperacionNoPermitidaException {
         if (estado != EstadoPedido.CREADO) {
             throw new OperacionNoPermitidaException(
@@ -88,7 +124,7 @@ public class Pedido extends Entidad {
 
     @Override
     public String toString() {
-        return String.format(Locale.US, "%s | Cliente: %s | Estado: %s | Subtotal: %.2f",
-                getId(), cliente.getNombre(), estado, calcularSubtotal());
+        return String.format(Locale.US, "%s | Cliente: %s | Estado: %s | Total: %.2f",
+                getId(), cliente.getNombre(), estado, calcularTotal());
     }
 }

@@ -2,6 +2,7 @@ package edu.ucab.app.console;
 
 import edu.ucab.app.exception.SistemaPedidosException;
 import edu.ucab.app.service.ClienteService;
+import edu.ucab.app.service.PedidoService;
 import edu.ucab.app.service.ProductoService;
 
 /**
@@ -11,18 +12,21 @@ public class MenuPrincipal extends Menu {
 
     private final MenuClientes menuClientes;
     private final MenuProductos menuProductos;
+    private final MenuPedidos menuPedidos;
 
     public MenuPrincipal(LectorConsola lector, ClienteService clienteService,
-                         ProductoService productoService) {
+                         ProductoService productoService, PedidoService pedidoService) {
         super("SISTEMA DE GESTIÓN DE PEDIDOS", lector);
         this.menuClientes = new MenuClientes(lector, clienteService);
         this.menuProductos = new MenuProductos(lector, productoService);
+        this.menuPedidos = new MenuPedidos(lector, pedidoService);
     }
 
     @Override
     protected void imprimirOpciones() {
         System.out.println("1. Clientes");
         System.out.println("2. Productos");
+        System.out.println("3. Pedidos");
     }
 
     @Override
@@ -38,6 +42,9 @@ public class MenuPrincipal extends Menu {
                 break;
             case 2:
                 menuProductos.mostrar();
+                break;
+            case 3:
+                menuPedidos.mostrar();
                 break;
             default:
                 System.out.println("Opción no válida.");

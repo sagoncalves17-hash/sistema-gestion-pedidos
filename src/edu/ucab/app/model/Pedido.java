@@ -1,13 +1,10 @@
 package edu.ucab.app.model;
 
 import edu.ucab.app.exception.DatoInvalidoException;
-import edu.ucab.app.exception.ModalidadNoSeleccionadaException;
 import edu.ucab.app.exception.OperacionNoPermitidaException;
 import edu.ucab.app.exception.PedidoException;
-import edu.ucab.app.exception.PedidoVacioException;
 import edu.ucab.app.exception.ProductoNoEnPedidoException;
 import edu.ucab.app.exception.ProductoRepetidoException;
-import edu.ucab.app.model.entrega.IModalidadEntrega;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,7 +23,6 @@ public class Pedido extends Entidad {
     // La clave es el código del producto: así un producto no puede repetirse en el pedido
     private final Map<String, ItemPedido> items;
     private EstadoPedido estado;
-    private IModalidadEntrega modalidad; // null mientras no se elija
 
     public Pedido(String id, Cliente cliente) throws DatoInvalidoException {
         super(id);
@@ -58,58 +54,12 @@ public class Pedido extends Entidad {
         items.remove(productoId);
     }
 
-    public void seleccionarModalidad(IModalidadEntrega modalidad)
-            throws OperacionNoPermitidaException, DatoInvalidoException {
-        verificarModificable();
-        if (modalidad == null) {
-            throw new DatoInvalidoException("Debe indicar una modalidad de entrega");
-        }
-        this.modalidad = modalidad;
-    }
-
-    // Además de la transición válida, para confirmar se necesitan productos y modalidad
-    public void confirmar() throws PedidoException {
-        verificarTransicion(EstadoPedido.CONFIRMADO, "confirmar");
-        if (items.isEmpty()) {
-            throw new PedidoVacioException(
-                    "No se puede confirmar el pedido " + getId() + " porque está vacío");
-        }
-        if (modalidad == null) {
-            throw new ModalidadNoSeleccionadaException(
-                    "Debe seleccionar una modalidad de entrega antes de confirmar el pedido " + getId());
-        }
-        estado = EstadoPedido.CONFIRMADO;
-    }
-
-    public void procesar() throws OperacionNoPermitidaException {
-        verificarTransicion(EstadoPedido.PROCESADO, "procesar");
-        estado = EstadoPedido.PROCESADO;
-    }
-
-    public void cancelar() throws OperacionNoPermitidaException {
-        verificarTransicion(EstadoPedido.CANCELADO, "cancelar");
-        estado = EstadoPedido.CANCELADO;
-    }
-
     public double calcularSubtotal() {
         double subtotal = 0;
         for (ItemPedido item : items.values()) {
             subtotal += item.calcularSubtotal();
         }
         return subtotal;
-    }
-
-    // Polimorfismo: cada modalidad calcula su propio costo (patrón Strategy)
-    public double calcularCostoEntrega() {
-        if (modalidad == null) {
-            return 0;
-        }
-        return modalidad.calcularCosto(calcularSubtotal());
-    }
-
-    // El total no se guarda: se calcula cada vez para que siempre esté actualizado
-    public double calcularTotal() {
-        return calcularSubtotal() + calcularCostoEntrega();
     }
 
     public boolean estaVacio() {
@@ -129,29 +79,16 @@ public class Pedido extends Entidad {
         return estado;
     }
 
-    public IModalidadEntrega getModalidad() {
-        return modalidad;
-    }
-
-    // Las reglas de cada estado viven en EstadoPedido; el pedido solo las consulta
     private void verificarModificable() throws OperacionNoPermitidaException {
-        if (!estado.permiteModificaciones()) {
+        if (estado != EstadoPedido.CREADO) {
             throw new OperacionNoPermitidaException(
                     "No se puede modificar un pedido en estado " + estado);
         }
     }
 
-    private void verificarTransicion(EstadoPedido destino, String accion)
-            throws OperacionNoPermitidaException {
-        if (!estado.puedeCambiarA(destino)) {
-            throw new OperacionNoPermitidaException(
-                    "No se puede " + accion + " un pedido en estado " + estado);
-        }
-    }
-
     @Override
     public String toString() {
-        return String.format(Locale.US, "%s | Cliente: %s | Estado: %s | Total: %.2f",
-                getId(), cliente.getNombre(), estado, calcularTotal());
+        return String.format(Locale.US, "%s | Cliente: %s | Estado: %s | Subtotal: %.2f",
+                getId(), cliente.getNombre(), estado, calcularSubtotal());
     }
 }

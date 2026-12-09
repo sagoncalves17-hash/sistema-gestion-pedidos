@@ -2,10 +2,14 @@ package edu.ucab.app.console;
 
 import edu.ucab.app.exception.SistemaPedidosException;
 import edu.ucab.app.model.Pedido;
+import edu.ucab.app.model.TipoEntrega;
 import edu.ucab.app.service.PedidoService;
 
+import java.util.Locale;
+
 /**
- * Menú para crear pedidos y manejar sus productos.
+ * Menú para crear pedidos, manejar sus productos, elegir la entrega
+ * y cambiar su estado.
  */
 public class MenuPedidos extends Menu {
 
@@ -21,7 +25,11 @@ public class MenuPedidos extends Menu {
         System.out.println("1. Crear pedido");
         System.out.println("2. Agregar producto a un pedido");
         System.out.println("3. Eliminar producto de un pedido");
-        System.out.println("4. Ver detalle de un pedido");
+        System.out.println("4. Seleccionar modalidad de entrega");
+        System.out.println("5. Ver detalle de un pedido");
+        System.out.println("6. Confirmar pedido");
+        System.out.println("7. Procesar pedido");
+        System.out.println("8. Cancelar pedido");
     }
 
     @Override
@@ -37,11 +45,27 @@ public class MenuPedidos extends Menu {
                 eliminarProducto();
                 break;
             case 4:
+                seleccionarModalidad();
+                break;
+            case 5:
                 verDetalle();
+                break;
+            case 6:
+                confirmarPedido();
+                break;
+            case 7:
+                procesarPedido();
+                break;
+            case 8:
+                cancelarPedido();
                 break;
             default:
                 System.out.println("Opción no válida.");
         }
+    }
+
+    private String leerIdPedido() {
+        return lector.leerTexto("Id del pedido (ej. PED-001): ");
     }
 
     private void crearPedido() throws SistemaPedidosException {
@@ -51,7 +75,7 @@ public class MenuPedidos extends Menu {
     }
 
     private void agregarProducto() throws SistemaPedidosException {
-        String pedidoId = lector.leerTexto("Id del pedido (ej. PED-001): ");
+        String pedidoId = leerIdPedido();
         String productoId = lector.leerTexto("Código del producto: ");
         int cantidad = lector.leerEntero("Cantidad: ");
         pedidoService.agregarProducto(pedidoId, productoId, cantidad);
@@ -60,15 +84,53 @@ public class MenuPedidos extends Menu {
     }
 
     private void eliminarProducto() throws SistemaPedidosException {
-        String pedidoId = lector.leerTexto("Id del pedido (ej. PED-001): ");
+        String pedidoId = leerIdPedido();
         String productoId = lector.leerTexto("Código del producto a eliminar: ");
         pedidoService.eliminarProducto(pedidoId, productoId);
         System.out.println("Producto eliminado.");
         VistaPedidos.mostrarDetalle(pedidoService.buscarPedido(pedidoId));
     }
 
+    private void seleccionarModalidad() throws SistemaPedidosException {
+        // Se busca el pedido primero para avisar de inmediato si no existe
+        Pedido pedido = pedidoService.buscarPedido(leerIdPedido());
+        TipoEntrega[] tipos = TipoEntrega.values();
+        System.out.println("Modalidades de entrega:");
+        for (int i = 0; i < tipos.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + tipos[i].getNombre()
+                    + " (" + tipos[i].getDescripcionCosto() + ")");
+        }
+        int opcion = lector.leerEntero("Seleccione la modalidad: ");
+        if (opcion < 1 || opcion > tipos.length) {
+            System.out.println("Opción no válida.");
+            return;
+        }
+        pedidoService.seleccionarTipoEntrega(pedido.getId(), tipos[opcion - 1]);
+        System.out.println("Modalidad seleccionada: " + tipos[opcion - 1].getNombre());
+        VistaPedidos.mostrarDetalle(pedido);
+    }
+
     private void verDetalle() throws SistemaPedidosException {
-        String pedidoId = lector.leerTexto("Id del pedido (ej. PED-001): ");
-        VistaPedidos.mostrarDetalle(pedidoService.buscarPedido(pedidoId));
+        VistaPedidos.mostrarDetalle(pedidoService.buscarPedido(leerIdPedido()));
+    }
+
+    private void confirmarPedido() throws SistemaPedidosException {
+        String pedidoId = leerIdPedido();
+        pedidoService.confirmarPedido(pedidoId);
+        Pedido pedido = pedidoService.buscarPedido(pedidoId);
+        System.out.printf(Locale.US, "Pedido %s confirmado. Total a pagar: %.2f%n",
+                pedido.getId(), pedido.calcularTotal());
+    }
+
+    private void procesarPedido() throws SistemaPedidosException {
+        String pedidoId = leerIdPedido();
+        pedidoService.procesarPedido(pedidoId);
+        System.out.println("Pedido " + pedidoId + " procesado.");
+    }
+
+    private void cancelarPedido() throws SistemaPedidosException {
+        String pedidoId = leerIdPedido();
+        pedidoService.cancelarPedido(pedidoId);
+        System.out.println("Pedido " + pedidoId + " cancelado.");
     }
 }

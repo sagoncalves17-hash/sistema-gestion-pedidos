@@ -13,6 +13,7 @@ public class MenuPrincipal extends Menu {
     private final MenuClientes menuClientes;
     private final MenuProductos menuProductos;
     private final MenuPedidos menuPedidos;
+    private final MenuConsultas menuConsultas;
 
     public MenuPrincipal(LectorConsola lector, ClienteService clienteService,
                          ProductoService productoService, PedidoService pedidoService) {
@@ -20,6 +21,7 @@ public class MenuPrincipal extends Menu {
         this.menuClientes = new MenuClientes(lector, clienteService);
         this.menuProductos = new MenuProductos(lector, productoService);
         this.menuPedidos = new MenuPedidos(lector, pedidoService);
+        this.menuConsultas = new MenuConsultas(lector, pedidoService);
     }
 
     @Override
@@ -27,6 +29,7 @@ public class MenuPrincipal extends Menu {
         System.out.println("1. Clientes");
         System.out.println("2. Productos");
         System.out.println("3. Pedidos");
+        System.out.println("4. Consultas");
     }
 
     @Override
@@ -45,6 +48,9 @@ public class MenuPrincipal extends Menu {
                 break;
             case 3:
                 menuPedidos.mostrar();
+                break;
+            case 4:
+                menuConsultas.mostrar();
                 break;
             default:
                 System.out.println("Opción no válida.");

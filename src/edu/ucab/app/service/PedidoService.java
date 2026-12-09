@@ -5,10 +5,13 @@ import edu.ucab.app.exception.DatoInvalidoException;
 import edu.ucab.app.exception.PedidoNoEncontradoException;
 import edu.ucab.app.exception.SistemaPedidosException;
 import edu.ucab.app.model.Cliente;
+import edu.ucab.app.model.EstadoPedido;
 import edu.ucab.app.model.Pedido;
 import edu.ucab.app.model.Producto;
 import edu.ucab.app.model.TipoEntrega;
 import edu.ucab.app.repository.RepositorioEnMemoria;
+
+import java.util.List;
 
 /**
  * Coordina las operaciones sobre los pedidos: busca los clientes y productos
@@ -54,10 +57,37 @@ public class PedidoService {
         pedido.seleccionarTipoEntrega(tipo);
     }
 
+    public void confirmarPedido(String pedidoId) throws SistemaPedidosException {
+        buscarPedido(pedidoId).confirmar();
+    }
+
+    public void procesarPedido(String pedidoId) throws SistemaPedidosException {
+        buscarPedido(pedidoId).procesar();
+    }
+
+    public void cancelarPedido(String pedidoId) throws SistemaPedidosException {
+        buscarPedido(pedidoId).cancelar();
+    }
+
     public Pedido buscarPedido(String id) throws PedidoNoEncontradoException {
         return repositorio.buscarPorId(id)
                 .orElseThrow(() -> new PedidoNoEncontradoException(
                         "No existe un pedido con el identificador " + id));
+    }
+
+    // ----- Consultas: solo leen, no modifican ningún pedido -----
+
+    public List<Pedido> listarPedidos() {
+        return repositorio.listarTodos();
+    }
+
+    public List<Pedido> pedidosDeCliente(String clienteId) throws ClienteNoEncontradoException {
+        Cliente cliente = clienteService.buscarCliente(clienteId);
+        return repositorio.buscarPor(pedido -> pedido.getCliente().equals(cliente));
+    }
+
+    public List<Pedido> pedidosPorEstado(EstadoPedido estado) {
+        return repositorio.buscarPor(pedido -> pedido.getEstado() == estado);
     }
 
     // Genera identificadores únicos: PED-001, PED-002, ...

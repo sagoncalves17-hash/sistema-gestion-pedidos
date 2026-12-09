@@ -1,8 +1,10 @@
 package edu.ucab.app.model;
 
 import edu.ucab.app.exception.DatoInvalidoException;
+import edu.ucab.app.exception.ModalidadNoSeleccionadaException;
 import edu.ucab.app.exception.OperacionNoPermitidaException;
 import edu.ucab.app.exception.PedidoException;
+import edu.ucab.app.exception.PedidoVacioException;
 import edu.ucab.app.exception.ProductoNoEnPedidoException;
 import edu.ucab.app.exception.ProductoRepetidoException;
 
@@ -62,6 +64,41 @@ public class Pedido extends Entidad {
             throw new DatoInvalidoException("Debe indicar una modalidad de entrega");
         }
         this.tipoEntrega = tipo;
+    }
+
+    // Solo un pedido CREADO, con productos y con modalidad de entrega puede confirmarse
+    public void confirmar() throws PedidoException {
+        if (estado != EstadoPedido.CREADO) {
+            throw new OperacionNoPermitidaException(
+                    "No se puede confirmar un pedido en estado " + estado);
+        }
+        if (items.isEmpty()) {
+            throw new PedidoVacioException(
+                    "No se puede confirmar el pedido " + getId() + " porque está vacío");
+        }
+        if (tipoEntrega == null) {
+            throw new ModalidadNoSeleccionadaException(
+                    "Debe seleccionar una modalidad de entrega antes de confirmar el pedido " + getId());
+        }
+        estado = EstadoPedido.CONFIRMADO;
+    }
+
+    // Solo un pedido CONFIRMADO puede procesarse
+    public void procesar() throws OperacionNoPermitidaException {
+        if (estado != EstadoPedido.CONFIRMADO) {
+            throw new OperacionNoPermitidaException(
+                    "No se puede procesar un pedido en estado " + estado);
+        }
+        estado = EstadoPedido.PROCESADO;
+    }
+
+    // Solo un pedido CREADO puede cancelarse; una vez confirmado ya no
+    public void cancelar() throws OperacionNoPermitidaException {
+        if (estado != EstadoPedido.CREADO) {
+            throw new OperacionNoPermitidaException(
+                    "No se puede cancelar un pedido en estado " + estado);
+        }
+        estado = EstadoPedido.CANCELADO;
     }
 
     public double calcularSubtotal() {

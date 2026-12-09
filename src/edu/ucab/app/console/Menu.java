@@ -1,5 +1,7 @@
 package edu.ucab.app.console;
 
+import edu.ucab.app.exception.DatoInvalidoException;
+import edu.ucab.app.exception.EntidadNoEncontradaException;
 import edu.ucab.app.exception.SistemaPedidosException;
 
 /**
@@ -33,12 +35,17 @@ public abstract class Menu {
         }
     }
 
-    // Un error cancela solo la operación actual: el menú sigue funcionando
+    // Un error cancela solo la operación actual: el menú sigue funcionando.
+    // Se atrapan primero las excepciones específicas y al final la general.
     private void ejecutarConManejoDeErrores(int opcion) {
         try {
             ejecutarOpcion(opcion);
+        } catch (EntidadNoEncontradaException e) {
+            System.out.println("No encontrado: " + e.getMessage());
+        } catch (DatoInvalidoException e) {
+            System.out.println("Dato inválido: " + e.getMessage());
         } catch (SistemaPedidosException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.out.println("Operación rechazada: " + e.getMessage());
         }
     }
 

@@ -4,6 +4,7 @@ import edu.ucab.app.model.ItemPedido;
 import edu.ucab.app.model.Pedido;
 import edu.ucab.app.model.Producto;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -29,7 +30,22 @@ public final class VistaPedidos {
                     producto.getId(), producto.getDescripcion(), item.getCantidad(),
                     producto.getPrecio(), item.calcularSubtotal());
         }
-        System.out.printf(Locale.US, "Subtotal: %.2f%n", pedido.calcularSubtotal());
+        String entrega = (pedido.getTipoEntrega() == null)
+                ? "sin seleccionar" : pedido.getTipoEntrega().getNombre();
+        System.out.printf(Locale.US, "Subtotal:  %.2f%n", pedido.calcularSubtotal());
+        System.out.printf(Locale.US, "Entrega:   %.2f  (%s)%n", pedido.calcularCostoEntrega(), entrega);
+        System.out.printf(Locale.US, "TOTAL:     %.2f%n", pedido.calcularTotal());
         System.out.println("------------------------------------------------------------");
+    }
+
+    public static void mostrarLista(List<Pedido> pedidos, String mensajeSiVacia) {
+        if (pedidos.isEmpty()) {
+            System.out.println(mensajeSiVacia);
+            return;
+        }
+        System.out.println("Pedidos encontrados (" + pedidos.size() + "):");
+        for (Pedido pedido : pedidos) {
+            System.out.println("  " + pedido);
+        }
     }
 }

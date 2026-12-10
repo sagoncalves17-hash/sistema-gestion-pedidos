@@ -2,9 +2,10 @@ package edu.ucab.app.console;
 
 import edu.ucab.app.exception.SistemaPedidosException;
 import edu.ucab.app.model.Pedido;
-import edu.ucab.app.model.TipoEntrega;
+import edu.ucab.app.model.entrega.IModalidadEntrega;
 import edu.ucab.app.service.PedidoService;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -94,19 +95,21 @@ public class MenuPedidos extends Menu {
     private void seleccionarModalidad() throws SistemaPedidosException {
         // Se busca el pedido primero para avisar de inmediato si no existe
         Pedido pedido = pedidoService.buscarPedido(leerIdPedido());
-        TipoEntrega[] tipos = TipoEntrega.values();
+        List<IModalidadEntrega> modalidades = pedidoService.listarModalidades();
         System.out.println("Modalidades de entrega:");
-        for (int i = 0; i < tipos.length; i++) {
-            System.out.println("  " + (i + 1) + ". " + tipos[i].getNombre()
-                    + " (" + tipos[i].getDescripcionCosto() + ")");
+        for (int i = 0; i < modalidades.size(); i++) {
+            IModalidadEntrega modalidad = modalidades.get(i);
+            System.out.println("  " + (i + 1) + ". " + modalidad.getNombre()
+                    + " (" + modalidad.getDescripcionCosto() + ")");
         }
         int opcion = lector.leerEntero("Seleccione la modalidad: ");
-        if (opcion < 1 || opcion > tipos.length) {
+        if (opcion < 1 || opcion > modalidades.size()) {
             System.out.println("Opción no válida.");
             return;
         }
-        pedidoService.seleccionarTipoEntrega(pedido.getId(), tipos[opcion - 1]);
-        System.out.println("Modalidad seleccionada: " + tipos[opcion - 1].getNombre());
+        IModalidadEntrega elegida = modalidades.get(opcion - 1);
+        pedidoService.seleccionarModalidad(pedido.getId(), elegida.getCodigo());
+        System.out.println("Modalidad seleccionada: " + elegida.getNombre());
         VistaPedidos.mostrarDetalle(pedido);
     }
 

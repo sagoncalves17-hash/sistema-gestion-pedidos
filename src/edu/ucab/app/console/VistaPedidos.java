@@ -30,8 +30,8 @@ public final class VistaPedidos {
                     producto.getId(), producto.getDescripcion(), item.getCantidad(),
                     producto.getPrecio(), item.calcularSubtotal());
         }
-        String entrega = (pedido.getTipoEntrega() == null)
-                ? "sin seleccionar" : pedido.getTipoEntrega().getNombre();
+        String entrega = (pedido.getModalidad() == null)
+                ? "sin seleccionar" : pedido.getModalidad().getNombre();
         System.out.printf(Locale.US, "Subtotal:  %.2f%n", pedido.calcularSubtotal());
         System.out.printf(Locale.US, "Entrega:   %.2f  (%s)%n", pedido.calcularCostoEntrega(), entrega);
         System.out.printf(Locale.US, "TOTAL:     %.2f%n", pedido.calcularTotal());

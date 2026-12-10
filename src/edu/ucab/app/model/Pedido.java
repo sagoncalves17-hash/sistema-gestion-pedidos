@@ -7,6 +7,7 @@ import edu.ucab.app.exception.PedidoException;
 import edu.ucab.app.exception.PedidoVacioException;
 import edu.ucab.app.exception.ProductoNoEnPedidoException;
 import edu.ucab.app.exception.ProductoRepetidoException;
+import edu.ucab.app.model.entrega.IModalidadEntrega;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,7 +26,7 @@ public class Pedido extends Entidad {
     // La clave es el código del producto: así un producto no puede repetirse en el pedido
     private final Map<String, ItemPedido> items;
     private EstadoPedido estado;
-    private TipoEntrega tipoEntrega; // null mientras no se elija
+    private IModalidadEntrega modalidad; // null mientras no se elija
 
     public Pedido(String id, Cliente cliente) throws DatoInvalidoException {
         super(id);
@@ -57,13 +58,13 @@ public class Pedido extends Entidad {
         items.remove(productoId);
     }
 
-    public void seleccionarTipoEntrega(TipoEntrega tipo)
+    public void seleccionarModalidad(IModalidadEntrega modalidad)
             throws OperacionNoPermitidaException, DatoInvalidoException {
         verificarModificable();
-        if (tipo == null) {
+        if (modalidad == null) {
             throw new DatoInvalidoException("Debe indicar una modalidad de entrega");
         }
-        this.tipoEntrega = tipo;
+        this.modalidad = modalidad;
     }
 
     // Solo un pedido CREADO, con productos y con modalidad de entrega puede confirmarse
@@ -76,7 +77,7 @@ public class Pedido extends Entidad {
             throw new PedidoVacioException(
                     "No se puede confirmar el pedido " + getId() + " porque está vacío");
         }
-        if (tipoEntrega == null) {
+        if (modalidad == null) {
             throw new ModalidadNoSeleccionadaException(
                     "Debe seleccionar una modalidad de entrega antes de confirmar el pedido " + getId());
         }
@@ -109,21 +110,12 @@ public class Pedido extends Entidad {
         return subtotal;
     }
 
-    // Cada modalidad tiene su propia fórmula de costo
+    // Polimorfismo: cada modalidad calcula su propio costo (patrón Strategy)
     public double calcularCostoEntrega() {
-        if (tipoEntrega == null) {
+        if (modalidad == null) {
             return 0;
         }
-        switch (tipoEntrega) {
-            case RETIRO_EN_ESTABLECIMIENTO:
-                return 0;
-            case ESTANDAR:
-                return 5;
-            case EXPRESS:
-                return 10 + calcularSubtotal() * 0.05;
-            default:
-                return 0;
-        }
+        return modalidad.calcularCosto(calcularSubtotal());
     }
 
     // El total no se guarda: se calcula cada vez para que siempre esté actualizado
@@ -148,8 +140,8 @@ public class Pedido extends Entidad {
         return estado;
     }
 
-    public TipoEntrega getTipoEntrega() {
-        return tipoEntrega;
+    public IModalidadEntrega getModalidad() {
+        return modalidad;
     }
 
     private void verificarModificable() throws OperacionNoPermitidaException {

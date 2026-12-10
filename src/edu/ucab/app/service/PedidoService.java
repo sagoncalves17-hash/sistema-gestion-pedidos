@@ -8,7 +8,8 @@ import edu.ucab.app.model.Cliente;
 import edu.ucab.app.model.EstadoPedido;
 import edu.ucab.app.model.Pedido;
 import edu.ucab.app.model.Producto;
-import edu.ucab.app.model.TipoEntrega;
+import edu.ucab.app.model.entrega.CatalogoModalidades;
+import edu.ucab.app.model.entrega.IModalidadEntrega;
 import edu.ucab.app.repository.RepositorioEnMemoria;
 
 import java.util.List;
@@ -22,12 +23,14 @@ public class PedidoService {
     private final RepositorioEnMemoria<Pedido> repositorio;
     private final ClienteService clienteService;
     private final ProductoService productoService;
+    private final CatalogoModalidades catalogo;
     private int ultimoNumero;
 
     public PedidoService(ClienteService clienteService, ProductoService productoService) {
         this.repositorio = new RepositorioEnMemoria<>();
         this.clienteService = clienteService;
         this.productoService = productoService;
+        this.catalogo = CatalogoModalidades.conModalidadesPorDefecto();
         this.ultimoNumero = 0;
     }
 
@@ -51,10 +54,18 @@ public class PedidoService {
         pedido.eliminarProducto(productoId);
     }
 
-    public void seleccionarTipoEntrega(String pedidoId, TipoEntrega tipo)
+    // Solo se aceptan las modalidades registradas en el catálogo
+    public void seleccionarModalidad(String pedidoId, String codigoModalidad)
             throws SistemaPedidosException {
         Pedido pedido = buscarPedido(pedidoId);
-        pedido.seleccionarTipoEntrega(tipo);
+        IModalidadEntrega modalidad = catalogo.buscar(codigoModalidad)
+                .orElseThrow(() -> new DatoInvalidoException(
+                        "Modalidad de entrega no reconocida: " + codigoModalidad));
+        pedido.seleccionarModalidad(modalidad);
+    }
+
+    public List<IModalidadEntrega> listarModalidades() {
+        return catalogo.listar();
     }
 
     public void confirmarPedido(String pedidoId) throws SistemaPedidosException {

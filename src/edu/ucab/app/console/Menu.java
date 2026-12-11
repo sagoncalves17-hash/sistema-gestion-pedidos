@@ -41,11 +41,11 @@ public abstract class Menu {
         try {
             ejecutarOpcion(opcion);
         } catch (EntidadNoEncontradaException e) {
-            System.out.println("No encontrado: " + e.getMessage());
+            System.out.println("Error (no encontrado): " + e.getMessage());
         } catch (DatoInvalidoException e) {
-            System.out.println("Dato inválido: " + e.getMessage());
+            System.out.println("Error (dato inválido): " + e.getMessage());
         } catch (SistemaPedidosException e) {
-            System.out.println("Operación rechazada: " + e.getMessage());
+            System.out.println("Error (operación rechazada): " + e.getMessage());
         }
     }
 

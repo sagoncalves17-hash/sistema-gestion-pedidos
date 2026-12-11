@@ -17,8 +17,9 @@ public class Producto extends Entidad {
         if (descripcion == null || descripcion.isBlank()) {
             throw new DatoInvalidoException("La descripción del producto no puede estar vacía");
         }
-        if (precio <= 0) {
-            throw new DatoInvalidoException("El precio debe ser mayor que cero");
+        // "NaN" e "Infinity" son valores double válidos que la comparación precio <= 0 no detecta
+        if (Double.isNaN(precio) || Double.isInfinite(precio) || precio <= 0) {
+            throw new DatoInvalidoException("El precio debe ser un número mayor que cero");
         }
         this.descripcion = descripcion.trim();
         this.precio = precio;

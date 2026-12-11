@@ -32,7 +32,8 @@ public class LectorConsola {
 
     public double leerDecimal(String mensaje) {
         while (true) {
-            String texto = leerTexto(mensaje);
+            // Se acepta tanto 2.50 como 2,50
+            String texto = leerTexto(mensaje).replace(',', '.');
             try {
                 return Double.parseDouble(texto);
             } catch (NumberFormatException e) {

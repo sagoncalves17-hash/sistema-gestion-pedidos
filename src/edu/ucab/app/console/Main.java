@@ -10,6 +10,7 @@ import edu.ucab.app.service.ClienteService;
 import edu.ucab.app.service.PedidoService;
 import edu.ucab.app.service.ProductoService;
 
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
@@ -37,6 +38,11 @@ public class Main {
             MenuPrincipal menu = new MenuPrincipal(lector, clienteService, productoService,
                     pedidoService);
             menu.mostrar();
+        } catch (NoSuchElementException e) {
+            // Scanner lanza esta excepción si la entrada se acaba antes de elegir "Salir"
+            // (por ejemplo, al usar un archivo de entrada). Se cierra ordenadamente.
+            System.out.println();
+            System.out.println("No hay más datos de entrada.");
         }
         System.out.println("Hasta luego.");
     }

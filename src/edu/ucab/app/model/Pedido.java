@@ -67,12 +67,9 @@ public class Pedido extends Entidad {
         this.modalidad = modalidad;
     }
 
-    // Solo un pedido CREADO, con productos y con modalidad de entrega puede confirmarse
+    // Además de la transición válida, para confirmar se necesitan productos y modalidad
     public void confirmar() throws PedidoException {
-        if (estado != EstadoPedido.CREADO) {
-            throw new OperacionNoPermitidaException(
-                    "No se puede confirmar un pedido en estado " + estado);
-        }
+        verificarTransicion(EstadoPedido.CONFIRMADO, "confirmar");
         if (items.isEmpty()) {
             throw new PedidoVacioException(
                     "No se puede confirmar el pedido " + getId() + " porque está vacío");
@@ -84,21 +81,13 @@ public class Pedido extends Entidad {
         estado = EstadoPedido.CONFIRMADO;
     }
 
-    // Solo un pedido CONFIRMADO puede procesarse
     public void procesar() throws OperacionNoPermitidaException {
-        if (estado != EstadoPedido.CONFIRMADO) {
-            throw new OperacionNoPermitidaException(
-                    "No se puede procesar un pedido en estado " + estado);
-        }
+        verificarTransicion(EstadoPedido.PROCESADO, "procesar");
         estado = EstadoPedido.PROCESADO;
     }
 
-    // Solo un pedido CREADO puede cancelarse; una vez confirmado ya no
     public void cancelar() throws OperacionNoPermitidaException {
-        if (estado != EstadoPedido.CREADO) {
-            throw new OperacionNoPermitidaException(
-                    "No se puede cancelar un pedido en estado " + estado);
-        }
+        verificarTransicion(EstadoPedido.CANCELADO, "cancelar");
         estado = EstadoPedido.CANCELADO;
     }
 
@@ -144,10 +133,19 @@ public class Pedido extends Entidad {
         return modalidad;
     }
 
+    // Las reglas de cada estado viven en EstadoPedido; el pedido solo las consulta
     private void verificarModificable() throws OperacionNoPermitidaException {
-        if (estado != EstadoPedido.CREADO) {
+        if (!estado.permiteModificaciones()) {
             throw new OperacionNoPermitidaException(
                     "No se puede modificar un pedido en estado " + estado);
+        }
+    }
+
+    private void verificarTransicion(EstadoPedido destino, String accion)
+            throws OperacionNoPermitidaException {
+        if (!estado.puedeCambiarA(destino)) {
+            throw new OperacionNoPermitidaException(
+                    "No se puede " + accion + " un pedido en estado " + estado);
         }
     }
 

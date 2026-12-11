@@ -75,25 +75,26 @@ public class MenuPedidos extends Menu {
         System.out.println("Pedido creado: " + pedido.getId() + " (estado " + pedido.getEstado() + ")");
     }
 
+    // En las operaciones sobre un pedido existente se busca el pedido primero:
+    // si no existe, se avisa antes de pedir los demás datos
     private void agregarProducto() throws SistemaPedidosException {
-        String pedidoId = leerIdPedido();
+        Pedido pedido = pedidoService.buscarPedido(leerIdPedido());
         String productoId = lector.leerTexto("Código del producto: ");
         int cantidad = lector.leerEntero("Cantidad: ");
-        pedidoService.agregarProducto(pedidoId, productoId, cantidad);
+        pedidoService.agregarProducto(pedido.getId(), productoId, cantidad);
         System.out.println("Producto agregado.");
-        VistaPedidos.mostrarDetalle(pedidoService.buscarPedido(pedidoId));
+        VistaPedidos.mostrarDetalle(pedido);
     }
 
     private void eliminarProducto() throws SistemaPedidosException {
-        String pedidoId = leerIdPedido();
+        Pedido pedido = pedidoService.buscarPedido(leerIdPedido());
         String productoId = lector.leerTexto("Código del producto a eliminar: ");
-        pedidoService.eliminarProducto(pedidoId, productoId);
+        pedidoService.eliminarProducto(pedido.getId(), productoId);
         System.out.println("Producto eliminado.");
-        VistaPedidos.mostrarDetalle(pedidoService.buscarPedido(pedidoId));
+        VistaPedidos.mostrarDetalle(pedido);
     }
 
     private void seleccionarModalidad() throws SistemaPedidosException {
-        // Se busca el pedido primero para avisar de inmediato si no existe
         Pedido pedido = pedidoService.buscarPedido(leerIdPedido());
         List<IModalidadEntrega> modalidades = pedidoService.listarModalidades();
         System.out.println("Modalidades de entrega:");

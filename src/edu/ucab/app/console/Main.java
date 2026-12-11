@@ -1,5 +1,11 @@
 package edu.ucab.app.console;
 
+import edu.ucab.app.model.Cliente;
+import edu.ucab.app.model.Pedido;
+import edu.ucab.app.model.Producto;
+import edu.ucab.app.model.entrega.CatalogoModalidades;
+import edu.ucab.app.repository.IRepositorio;
+import edu.ucab.app.repository.RepositorioEnMemoria;
 import edu.ucab.app.service.ClienteService;
 import edu.ucab.app.service.PedidoService;
 import edu.ucab.app.service.ProductoService;
@@ -7,14 +13,21 @@ import edu.ucab.app.service.ProductoService;
 import java.util.Scanner;
 
 /**
- * Punto de entrada: crea los servicios y arranca el menú principal.
+ * Punto de entrada. Crea los objetos del sistema, los conecta entre sí
+ * y arranca el menú principal.
  */
 public class Main {
 
     public static void main(String[] args) {
-        ClienteService clienteService = new ClienteService();
-        ProductoService productoService = new ProductoService();
-        PedidoService pedidoService = new PedidoService(clienteService, productoService);
+        // Almacenamiento en memoria: los servicios lo reciben a través de la interfaz IRepositorio
+        IRepositorio<Cliente> repositorioClientes = new RepositorioEnMemoria<>();
+        IRepositorio<Producto> repositorioProductos = new RepositorioEnMemoria<>();
+        IRepositorio<Pedido> repositorioPedidos = new RepositorioEnMemoria<>();
+
+        ClienteService clienteService = new ClienteService(repositorioClientes);
+        ProductoService productoService = new ProductoService(repositorioProductos);
+        PedidoService pedidoService = new PedidoService(repositorioPedidos, clienteService,
+                productoService, CatalogoModalidades.conModalidadesPorDefecto());
 
         System.out.println("Sistema de Gestión de Pedidos y Entregas");
 

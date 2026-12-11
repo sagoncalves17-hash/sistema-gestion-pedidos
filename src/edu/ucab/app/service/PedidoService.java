@@ -10,7 +10,7 @@ import edu.ucab.app.model.Pedido;
 import edu.ucab.app.model.Producto;
 import edu.ucab.app.model.entrega.CatalogoModalidades;
 import edu.ucab.app.model.entrega.IModalidadEntrega;
-import edu.ucab.app.repository.RepositorioEnMemoria;
+import edu.ucab.app.repository.IRepositorio;
 
 import java.util.List;
 
@@ -20,17 +20,19 @@ import java.util.List;
  */
 public class PedidoService {
 
-    private final RepositorioEnMemoria<Pedido> repositorio;
+    // Recibe sus dependencias desde fuera: no crea el repositorio ni el catálogo
+    private final IRepositorio<Pedido> repositorio;
     private final ClienteService clienteService;
     private final ProductoService productoService;
     private final CatalogoModalidades catalogo;
     private int ultimoNumero;
 
-    public PedidoService(ClienteService clienteService, ProductoService productoService) {
-        this.repositorio = new RepositorioEnMemoria<>();
+    public PedidoService(IRepositorio<Pedido> repositorio, ClienteService clienteService,
+                         ProductoService productoService, CatalogoModalidades catalogo) {
+        this.repositorio = repositorio;
         this.clienteService = clienteService;
         this.productoService = productoService;
-        this.catalogo = CatalogoModalidades.conModalidadesPorDefecto();
+        this.catalogo = catalogo;
         this.ultimoNumero = 0;
     }
 

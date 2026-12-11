@@ -4,7 +4,7 @@ import edu.ucab.app.exception.ClienteNoEncontradoException;
 import edu.ucab.app.exception.DatoInvalidoException;
 import edu.ucab.app.exception.IdentificadorDuplicadoException;
 import edu.ucab.app.model.Cliente;
-import edu.ucab.app.repository.RepositorioEnMemoria;
+import edu.ucab.app.repository.IRepositorio;
 
 import java.util.List;
 
@@ -13,10 +13,11 @@ import java.util.List;
  */
 public class ClienteService {
 
-    private final RepositorioEnMemoria<Cliente> repositorio;
+    // Depende de la interfaz, no de una implementación concreta (inversión de dependencias)
+    private final IRepositorio<Cliente> repositorio;
 
-    public ClienteService() {
-        this.repositorio = new RepositorioEnMemoria<>();
+    public ClienteService(IRepositorio<Cliente> repositorio) {
+        this.repositorio = repositorio;
     }
 
     public Cliente registrarCliente(String id, String nombre, String telefono)

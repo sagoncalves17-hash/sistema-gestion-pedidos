@@ -4,7 +4,7 @@ import edu.ucab.app.exception.DatoInvalidoException;
 import edu.ucab.app.exception.IdentificadorDuplicadoException;
 import edu.ucab.app.exception.ProductoNoEncontradoException;
 import edu.ucab.app.model.Producto;
-import edu.ucab.app.repository.RepositorioEnMemoria;
+import edu.ucab.app.repository.IRepositorio;
 
 import java.util.List;
 
@@ -13,10 +13,11 @@ import java.util.List;
  */
 public class ProductoService {
 
-    private final RepositorioEnMemoria<Producto> repositorio;
+    // Depende de la interfaz, no de una implementación concreta (inversión de dependencias)
+    private final IRepositorio<Producto> repositorio;
 
-    public ProductoService() {
-        this.repositorio = new RepositorioEnMemoria<>();
+    public ProductoService(IRepositorio<Producto> repositorio) {
+        this.repositorio = repositorio;
     }
 
     public Producto registrarProducto(String id, String descripcion, double precio)

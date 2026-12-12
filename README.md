@@ -91,9 +91,9 @@ docs/               documentación del proyecto
 
 ## Documentación
 
-- [Historias de usuario](docs/historias-de-usuario.md)
-- [Diseño preliminar](docs/diseno-preliminar.md)
-- [Diagrama de clases](docs/diagrama-de-clases.md)
-- [Decisiones de diseño](docs/decisiones-de-diseno.md)
-- [Pruebas funcionales](docs/pruebas-funcionales.md)
+- [Historias de usuario](docs/historias-de-usuario.pdf)
+- [Diseño preliminar](docs/diseno-preliminar.pdf)
+- [Diagrama de clases](docs/diagrama-de-clases.pdf)
+- [Decisiones de diseño](docs/decisiones-de-diseno.pdf)
+- [Pruebas funcionales](docs/pruebas-funcionales.pdf)
 - [Documento final del proyecto](docs/Documento_Final.docx)
